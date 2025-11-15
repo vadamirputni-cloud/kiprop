@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Milimani Secondary School KWANZA - Student Portal (Fee Tracking)</title>
+  <style>
+    :root{--bg:#f5f7fb;--card:#ffffff;--accent:#1f6feb;--muted:#6b7280}
+    *{box-sizing:border-box;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial}
+    body{margin:0;background:var(--bg);color:#0b1320}
+    .container{max-width:980px;margin:28px auto;padding:18px}
+
+   
+    header{display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:56px;height:56px;background:linear-gradient(135deg,var(--accent),#7dd3fc);border-radius:12px;display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    h1{font-size:18px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    
+    .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(12,20,40,0.06)}
+    .login{max-width:420px;margin:28px auto}
+    label{display:block;font-size:13px;margin:8px 0 6px}
+    input[type=text],input[type=password],input[type=number],select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #e6eef8}
+    button{background:var(--accent);color:white;border:none;padding:10px 14px;border-radius:8px;font-weight:600;cursor:pointer}
+    button.secondary{background:#eef2ff;color:var(--accent);border:1px solid rgba(31,111,235,0.1)}
+
+   
+    .portal{display:grid;grid-template-columns:1fr 320px;gap:18px;margin-top:18px}
+    .main{min-height:280px}
+    .nav-card{position:relative}
+
+    .hamburger{width:44px;height:44px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:#fff;border:1px solid #eef2f6;cursor:pointer}
+    .hamburger .bar{width:18px;height:2px;background:#0b1320;margin:3px 0}
+
+    nav.menu{position:absolute;right:0;top:48px;background:var(--card);border-radius:10px;padding:8px;box-shadow:0 8px 24px rgba(4,8,20,0.08);display:none;min-width:180px}
+    nav.menu a{display:block;padding:10px;border-radius:8px;color:#0b1320;text-decoration:none}
+    nav.menu a:hover{background:#f3f7ff}
+
+   
+    .section{margin-bottom:12px}
+    .title{display:flex;align-items:center;justify-content:space-between}
+    .card-list{display:grid;gap:12px}
+    .small-card{padding:12px;border-radius:10px;background:#fff;border:1px solid #f0f4ff}
+
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px;text-align:left;border-bottom:1px solid #f1f5f9}
+    th{font-size:13px;color:var(--muted)}
+
+    .badge{background:#eef2ff;color:var(--accent);padding:6px 8px;border-radius:999px;font-weight:600}
+
+  
+    .overlay{position:fixed;inset:0;background:rgba(7,9,15,0.45);display:none;align-items:center;justify-content:center}
+    .modal{background:#fff;padding:18px;border-radius:12px;max-width:440px;width:100%}
+
+    
+    @media (max-width:880px){
+      .portal{grid-template-columns:1fr}
+      .nav-card{order:-1}
+    }
+
+   
+    .muted{color:var(--muted);font-size:13px}
+    .flex{display:flex;gap:10px;align-items:center}
+    .spacer{flex:1}
+    .tx-log{max-height:180px;overflow:auto}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">MS</div>
+        <div>
+          <h1>Milimani Secondary School KWANZA - Student Portal</h1>
+          <p class="lead">Student Portal — Fee Tracking & Results</p>
+        </div>
+      </div>
+      <div id="top-actions"></div>
+    </header>
+
+   
+    <div id="login-screen" class="login card">
+      <h2 style="margin-top:0">Student login</h2>
+      <p class="muted">Use the sample student accounts (shown below) to log in.</p>
+      <label for="username">Student ID or email</label>
+      <input id="username" type="text" placeholder="e.g. S1001 or kanana.kenya@school" />
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="any password works for demo" />
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button id="btn-login">Sign in</button>
+        <button id="btn-sample" class="secondary">Show sample accounts</button>
+      </div>
+      <div id="sample-accounts" style="display:none;margin-top:12px" class="small-card">
+        <strong>Sample students:</strong>
+        <ul id="sample-list" style="margin:6px 0 0;padding-left:18px;color:var(--muted)"></ul>
+      </div>
+    </div>
+
+   
+    <div id="portal" style="display:none">
+      <div class="portal">
+        <div class="main">
+          <div class="card" id="dashboard">
+            <div class="title">
+              <div>
+                <h2 id="welcome">Welcome, Student</h2>
+                <div class="muted" id="student-meta">Form: 1 | Reg: S1001</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="hamburger" id="hamburger" title="Open menu">
+                  <div class="bar"></div>
+                  <div class="bar"></div>
+                  <div class="bar"></div>
+                </div>
+                <nav class="menu" id="menu">
+                  <a href="#" data-view="fees">Fee structure</a>
+                  <a href="#" data-view="requests">Student requests</a>
+                  <a href="#" data-view="finance">Finance (Pay fees)</a>
+                  <a href="#" data-view="results">Exam results</a>
+                  <a href="#" id="logout">Log out</a>
+                </nav>
+              </div>
+            </div>
+
+            <div id="view-area" style="margin-top:14px">
+            
+              <div id="home-view" class="section">
+                <div class="card-list">
+                  <div class="small-card">
+                    <div class="flex"><div><strong>Outstanding balance</strong><div class="muted" style="font-size:12px">School fees due</div></div><div class="spacer"></div><div id="balance-display" class="badge">KES 0</div></div>
+                  </div>
+                  <div class="small-card">
+                    <strong>Last transactions</strong>
+                    <div class="tx-log" id="tx-log"><div class="muted">No transactions yet</div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="fees-view" style="display:none" class="section">
+                <h3>Fee structure</h3>
+                <p class="muted">This is an example structure; adjust as needed for your school.</p>
+                <table>
+                  <thead><tr><th>Item</th><th>Amount (KES)</th></tr></thead>
+                  <tbody>
+                    <tr><td>Tuition (term)</td><td>15,000</td></tr>
+                    <tr><td>Development Levy</td><td>4,000</td></tr>
+                    <tr><td>Lab & ICT</td><td>2,500</td></tr>
+                    <tr><td>Sports & Activities</td><td>1,200</td></tr>
+                  </tbody>
+                </table>
+                <p style="margin-top:10px" class="muted">Total per term: KES 22,700</p>
+              </div>
+
+              
+              <div id="requests-view" style="display:none" class="section">
+                <h3>Student requests</h3>
+                <p class="muted">Send a request to the school administration (leave, fee extension, transcript, etc.)</p>
+                <label for="req-type">Request type</label>
+                <select id="req-type"><option>Fee extension</option><option>Leave</option><option>Transcript</option><option>Other</option></select>
+                <label for="req-details">Details</label>
+                <textarea id="req-details" rows="4" placeholder="Explain your request"></textarea>
+                <div style="margin-top:8px"><button id="send-request">Send request</button></div>
+                <div id="requests-list" style="margin-top:12px"></div>
+              </div>
+
+             
+              <div id="finance-view" style="display:none" class="section">
+                <h3>Finance</h3>
+                <p class="muted">Pay fees securely. This demo simulates an M-Pesa push notification and updates your balance locally.</p>
+                <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
+                  <div><strong>Amount owed</strong><div class="muted">What you still owe</div></div>
+                  <div class="spacer"></div>
+                  <div id="finance-balance" class="badge">KES 0</div>
+                </div>
+                <div style="margin-top:12px">
+                  <button id="btn-where-to-pay" class="secondary">Where to pay</button>
+                  <button id="btn-pay-now">Pay now (simulate M-Pesa)</button>
+                </div>
+                <div style="margin-top:12px">
+                  <label for="pay-amount">Enter amount to pay (KES)</label>
+                  <input id="pay-amount" type="number" min="1" placeholder="e.g. 5000" />
+                </div>
+                <div style="margin-top:12px" id="pay-notes" class="muted"></div>
+              </div>
+
+              <div id="results-view" style="display:none" class="section">
+                <h3>Exam results</h3>
+                <p class="muted">View your previous exam scores for each subject.</p>
+                <table id="results-table">
+                  <thead><tr><th>Subject</th><th>Exam</th><th>Score</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <aside class="nav-card">
+          <div class="card">
+            <strong>Quick menu</strong>
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+              <button class="secondary" data-view="fees">Fee structure</button>
+              <button class="secondary" data-view="requests">Requests</button>
+              <button class="secondary" data-view="finance">Finance</button>
+              <button class="secondary" data-view="results">Results</button>
+            </div>
+            <div style="margin-top:12px">
+              <strong>Transaction history</strong>
+              <div id="sidebar-tx" class="tx-log muted" style="margin-top:8px">No payments yet</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+  </div>
+
+ 
+  <div id="overlay" class="overlay"><div class="modal card" id="modal-content"></div></div>
+
+  <script>
+    
+    const students = [
+      {id:'S1001', name:'Mary Njeri', form:'Form 2', email:'mary.njeri@mschool.edu', balance:12000, password:'pw1', results:{'Computer Technology':{Exam:'Term 1',Score:76}, 'Python':{Exam:'Term 1',Score:82}, 'JavaScript':{Exam:'Term 1',Score:74}, 'C++':{Exam:'Term 1',Score:68}, 'Communication Skills':{Exam:'Term 1',Score:79}, 'Health and Environment':{Exam:'Term 1',Score:85}}, tx:[] },
+      {id:'S1002', name:'Peter Kilonzo', form:'Form 3', email:'peter.k@mschool.edu', balance:0, password:'pw2', results:{'Computer Technology':{Exam:'Term 1',Score:66}, 'Python':{Exam:'Term 1',Score:71}, 'JavaScript':{Exam:'Term 1',Score:69}, 'C++':{Exam:'Term 1',Score:55}, 'Communication Skills':{Exam:'Term 1',Score:72}, 'Health and Environment':{Exam:'Term 1',Score:74}}, tx:[{date:'2025-09-12',amount:15000,channel:'M-Pesa'}] },
+      {id:'S1003', name:'Aisha Mohammed', form:'Form 1', email:'aisha.m@mschool.edu', balance:5000, password:'pw3', results:{'Computer Technology':{Exam:'Term 1',Score:88}, 'Python':{Exam:'Term 1',Score:91}, 'JavaScript':{Exam:'Term 1',Score:84}, 'C++':{Exam:'Term 1',Score:80}, 'Communication Skills':{Exam:'Term 1',Score:86}, 'Health and Environment':{Exam:'Term 1',Score:90}}, tx:[] },
+      {id:'S1004', name:'John Mwangi', form:'Form 4', email:'john.m@mschool.edu', balance:3000, password:'pw4', results:{'Computer Technology':{Exam:'Term 1',Score:58}, 'Python':{Exam:'Term 1',Score:61}, 'JavaScript':{Exam:'Term 1',Score:64}, 'C++':{Exam:'Term 1',Score:59}, 'Communication Skills':{Exam:'Term 1',Score:67}, 'Health and Environment':{Exam:'Term 1',Score:70}}, tx:[] },
+      {id:'S1005', name:'Grace Wanjiru', form:'Form 2', email:'grace.w@mschool.edu', balance:22700, password:'pw5', results:{'Computer Technology':{Exam:'Term 1',Score:70}, 'Python':{Exam:'Term 1',Score:75}, 'JavaScript':{Exam:'Term 1',Score:72}, 'C++':{Exam:'Term 1',Score:66}, 'Communication Skills':{Exam:'Term 1',Score:74}, 'Health and Environment':{Exam:'Term 1',Score:78}}, tx:[] }
+    ];
+
+    let currentStudent = null;
+
+   
+    const btnLogin = document.getElementById('btn-login');
+    const btnSample = document.getElementById('btn-sample');
+    const sampleList = document.getElementById('sample-list');
+    const sampleAccounts = document.getElementById('sample-accounts');
+
+    const loginScreen = document.getElementById('login-screen');
+    const portal = document.getElementById('portal');
+
+    const welcome = document.getElementById('welcome');
+    const studentMeta = document.getElementById('student-meta');
+    const balanceDisplay = document.getElementById('balance-display');
+    const financeBalance = document.getElementById('finance-balance');
+
+    const txLog = document.getElementById('tx-log');
+    const sidebarTx = document.getElementById('sidebar-tx');
+
+    const hamburger = document.getElementById('hamburger');
+    const menu = document.getElementById('menu');
+
+    
+    btnSample.addEventListener('click',()=>{
+      sampleAccounts.style.display = sampleAccounts.style.display === 'none' ? 'block' : 'none';
+      sampleList.innerHTML = '';
+      students.forEach(s=>{
+        const li = document.createElement('li'); li.textContent = `${s.id} — ${s.name} (pw: ${s.password})`; sampleList.appendChild(li);
+      })
+    })
+
+    btnLogin.addEventListener('click',()=>{
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+      if(!u){alert('Enter student id or email');return}
+      const student = students.find(s=> s.id.toLowerCase()===u.toLowerCase() || s.email.toLowerCase()===u.toLowerCase());
+      if(!student){ alert('Account not found. Use "Show sample accounts" to see demo users.'); return }
+      
+      if(p && p!==student.password){ if(!confirm('Password does not match demo password. Continue anyway for demo?')) return }
+      currentStudent = JSON.parse(JSON.stringify(student)); 
+     
+      currentStudent.tx = (student.tx || []).slice();
+      showPortal();
+    })
+
+    function showPortal(){
+      loginScreen.style.display = 'none';
+      portal.style.display = 'block';
+      welcome.textContent = `Welcome, ${currentStudent.name}`;
+      studentMeta.textContent = `${currentStudent.form} | Reg: ${currentStudent.id}`;
+      updateBalances();
+      renderTx();
+      showView('home');
+    
+      document.getElementById('top-actions').innerHTML = `<div class="muted">Logged in as <strong>${currentStudent.id}</strong></div>`;
+    }
+
+    function updateBalances(){
+      balanceDisplay.textContent = `KES ${numberWithCommas(currentStudent.balance)}`;
+      financeBalance.textContent = `KES ${numberWithCommas(currentStudent.balance)}`;
+     
+      if(currentStudent.tx.length){ sidebarTx.innerHTML = currentStudent.tx.slice().reverse().map(t=>`${t.date} — KES ${numberWithCommas(t.amount)} (${t.channel})`).join('<br/>') } else { sidebarTx.textContent = 'No payments yet' }
+    }
+
+    function renderTx(){
+      if(!currentStudent.tx.length){ txLog.innerHTML = '<div class="muted">No transactions yet</div>'; return }
+      txLog.innerHTML = currentStudent.tx.slice().reverse().map(t=>`<div style="padding:8px 0;border-bottom:1px solid #f2f6fb">${t.date} — <strong>KES ${numberWithCommas(t.amount)}</strong> <span class="muted">(${t.channel})</span></div>`).join('');
+    }
+
+   
+    hamburger.addEventListener('click',()=>{ menu.style.display = menu.style.display === 'block' ? 'none' : 'block'; })
+    document.addEventListener('click', e=>{ if(!hamburger.contains(e.target) && !menu.contains(e.target)) menu.style.display='none'; })
+
+   
+    document.querySelectorAll('[data-view]').forEach(btn=> btn.addEventListener('click', (e)=>{ e.preventDefault(); const v = btn.getAttribute('data-view'); showView(v); }))
+    document.getElementById('logout').addEventListener('click', e=>{ e.preventDefault(); logout(); })
+
+    function showView(view){
+     
+      ['home','fees','requests','finance','results'].forEach(v=> document.getElementById(v+'-view') && (document.getElementById(v+'-view').style.display='none'))
+      if(view==='home') document.getElementById('home-view').style.display='block';
+      if(view==='fees') document.getElementById('fees-view').style.display='block';
+      if(view==='requests') document.getElementById('requests-view').style.display='block';
+      if(view==='finance') document.getElementById('finance-view').style.display='block';
+      if(view==='results'){
+        document.getElementById('results-view').style.display='block';
+        renderResults();
+      }
+      menu.style.display='none';
+    }
+
+  
+    document.getElementById('send-request').addEventListener('click',()=>{
+      const type = document.getElementById('req-type').value;
+      const details = document.getElementById('req-details').value.trim();
+      if(!details){ alert('Please describe your request'); return }
+    
+      currentStudent.requests = currentStudent.requests || [];
+      const req = {type,details,date: new Date().toLocaleString()};
+      currentStudent.requests.push(req);
+      renderRequests();
+      alert('Request sent to administration (demo).');
+      document.getElementById('req-details').value = '';
+    })
+    function renderRequests(){
+      const list = document.getElementById('requests-list');
+      if(!currentStudent.requests || !currentStudent.requests.length){ list.innerHTML = '<div class="muted">No requests sent</div>'; return }
+      list.innerHTML = currentStudent.requests.slice().reverse().map(r=>`<div class="small-card"><strong>${r.type}</strong><div class="muted">${r.date}</div><div style="margin-top:6px">${escapeHtml(r.details)}</div></div>`).join('');
+    }
+
+ 
+    document.getElementById('btn-where-to-pay').addEventListener('click',()=>{
+      showModal(`<h3>Where to pay</h3><p class="muted">You can pay to the school's M-Pesa Paybill: <strong>123456</strong> Account: <strong>${currentStudent.id}</strong></p><p class="muted">Alternatively pay in person at the accounts office.</p><div style=\"margin-top:10px;text-align:right\"><button id=\"close-modal\">Close</button></div>`);
+    })
+
+    document.getElementById('btn-pay-now').addEventListener('click',()=>{
+      const val = Number(document.getElementById('pay-amount').value || 0);
+      if(!val || val<=0){ alert('Enter a valid amount to pay'); return }
+      if(val>currentStudent.balance){ if(!confirm('Payment exceeds the outstanding balance. Continue and record overpayment as credit?')) return }
+      simulateMpesaPush(val);
+    })
+
+    function simulateMpesaPush(amount){
+     
+      const date = new Date().toLocaleDateString();
+      showModal(`<h3>M-Pesa payment</h3><p class="muted">We will simulate sending you an M-Pesa push to complete payment. For this demo we record the payment immediately.</p><p><strong>Amount:</strong> KES ${numberWithCommas(amount)}</p><div style=\"margin-top:12px;text-align:right\"><button id=\"confirm-pay\">Confirm (simulate)</button> <button id=\"cancel-pay\">Cancel</button></div>`);
+      
+      setTimeout(()=>{
+        document.getElementById('confirm-pay').addEventListener('click',()=>{
+          
+          currentStudent.tx.push({date:new Date().toLocaleDateString(),amount:amount,channel:'M-Pesa (simulated)'});
+          currentStudent.balance = Math.max(0,currentStudent.balance - amount);
+          updateBalances(); renderTx(); closeModal();
+          showToast('Payment recorded successfully.');
+        });
+        document.getElementById('cancel-pay').addEventListener('click',()=>{ closeModal(); })
+      },50)
+    }
+
+    
+    function renderResults(){
+      const tbody = document.querySelector('#results-table tbody'); tbody.innerHTML='';
+      const keys = Object.keys(currentStudent.results || {});
+      if(!keys.length){ tbody.innerHTML = '<tr><td colspan="3" class="muted">No results available</td></tr>'; return }
+      keys.forEach(sub=>{
+        const r = currentStudent.results[sub];
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${sub}</td><td>${r.Exam}</td><td>${r.Score}</td>`;
+        tbody.appendChild(tr);
+      })
+    }
+
+   
+    const overlay = document.getElementById('overlay');
+    const modalContent = document.getElementById('modal-content');
+    function showModal(html){ modalContent.innerHTML = html; overlay.style.display='flex'; document.body.style.overflow='hidden'; document.getElementById('close-modal') && document.getElementById('close-modal').addEventListener('click', closeModal);} 
+    function closeModal(){ overlay.style.display='none'; document.body.style.overflow='auto'; }
+
+    function logout(){ if(confirm('Log out?')){ currentStudent=null; portal.style.display='none'; loginScreen.style.display='block'; document.getElementById('username').value=''; document.getElementById('password').value=''; document.getElementById('top-actions').innerHTML=''; }}
+
+    
+    function showToast(msg){
+      const t = document.createElement('div'); t.textContent = msg; t.style.position='fixed'; t.style.right='18px'; t.style.bottom='18px'; t.style.padding='12px 14px'; t.style.background='#111827'; t.style.color='white'; t.style.borderRadius='10px'; t.style.boxShadow='0 8px 24px rgba(2,6,23,0.4)'; document.body.appendChild(t);
+      setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity 500ms'; setTimeout(()=>t.remove(),600) },2400)
+    }
+
+    function numberWithCommas(x){ return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",") }
+    function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+
+    document.getElementById('password').addEventListener('keydown',e=>{ if(e.key==='Enter') btnLogin.click() })
+
+    
+    document.getElementById('sample-list').innerHTML = '';
+  </script>
+</body>
+</html>
